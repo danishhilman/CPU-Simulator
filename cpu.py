@@ -4,6 +4,7 @@ class CPU:
         self.register_index = 1
         self.program_counter = 0
         self.program_counter_increment_val = 4
+        self.program_counter_decrement_val = 4
         self.termination_condition = False
 
     def add(self,rd,rs,rt):
@@ -11,6 +12,23 @@ class CPU:
 
     def addi(self,rd,rs,immd):
         self.register[int(rd)] = self.register[int(rs)] + int(immd)
+
+    def sub(self,rd,rs,rt):
+        self.register[int(rd)] = self.register[int(rs)] - self.register[int(rt)]
+
+    def slt(self,rd,rs,rt):
+        if self.register[int(rs)] < self.register[int(rt)]:
+            self.register[int(rd)] = 1
+        else:
+            self.register[int(rd)] = 0 
+
+    def bne(self,rs,rt,offset):
+        if self.register[int(rs)] != self.register[int(rt)]:
+            if int(offset) >= 0:
+                self.program_counter_increment_val = int(offset) * 4
+            elif int(offset) < 0:
+                self.program_counter_decrement_val = abs(int(offset)) * 4
+                self.decrement_program_counter()
 
     def jump(self, target):
         self.program_counter = 0
@@ -22,6 +40,10 @@ class CPU:
     def increment_program_counter(self):
         self.program_counter += self.program_counter_increment_val
         self.program_counter_increment_val = 4
+    
+    def decrement_program_counter(self):
+        self.program_counter -= (self.program_counter_decrement_val+4)
+        self.program_counter_decrement_val = 4
 
     def fetch_instruction(self, address):
         with open('instruction_input.txt', 'r') as file:
@@ -34,7 +56,6 @@ class CPU:
             raise Exception("Invalid Instruction Address")
         print("instructions", instructions)
         print("instructions_index", instructions_index)
-        print("instructions[instructions_index]", instructions[instructions_index])
         return instructions[instructions_index]
 
     def execute_instructions(self, instruction):
@@ -51,6 +72,18 @@ class CPU:
             elif i == "ADD":
                 self.add(instruction[-3], instruction[-2], instruction[-1])
                 print(instruction)
+
+            elif i == "SUB":
+                self.sub(instruction[-3], instruction[-2], instruction[-1])
+                print(instruction)
+
+            elif i == "SLT":
+                self.slt(instruction[-3], instruction[-2], instruction[-1])
+                print(instruction)
+
+            elif i == "BNE":
+                self.bne(instruction[-3], instruction[-2], instruction[-1])
+                print(instruction)
             
             elif i == "J":
                 self.jump(instruction[-1])
@@ -59,10 +92,14 @@ class CPU:
             elif i == "HALT":
                 self.halt()
 
-
+# count = 0
 test = CPU()
 while not test.termination_condition:
     instruction = test.fetch_instruction(test.program_counter)
     test.execute_instructions(instruction)
     test.increment_program_counter()
+    print("program_counter", test.program_counter)
     print("register", test.register)
+    # count += 1
+    # if count == 11:
+    #     test.halt()
