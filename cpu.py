@@ -23,12 +23,13 @@ class CPU:
             self.register[int(rd)] = 0 
 
     def bne(self,rs,rt,offset):
-        if self.register[int(rs)] != self.register[int(rt)]:
-            if int(offset) >= 0:
-                self.program_counter_increment_val = int(offset) * 4
-            elif int(offset) < 0:
-                self.program_counter_decrement_val = abs(int(offset)) * 4
-                self.decrement_program_counter()
+        if int(offset) > -32768 and int(offset) < 32767:
+            if self.register[int(rs)] != self.register[int(rt)]:
+                if int(offset) >= 0:
+                    self.program_counter_increment_val = int(offset) * 4
+                elif int(offset) < 0:
+                    self.program_counter_decrement_val = abs(int(offset)) * 4
+                    self.decrement_program_counter()
 
     def jump(self, target):
         self.program_counter = 0
