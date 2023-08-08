@@ -1,11 +1,16 @@
+from cache import Cache
+from memory import MainMemory
+
 class CPU:
     def __init__(self):
         self.register = [0 for x in range(0,32)]
+        self.return_address_register = 31
         self.register_index = 1
         self.program_counter = 0
         self.program_counter_increment_val = 4
         self.program_counter_decrement_val = 4
         self.termination_condition = False
+        self.main_memory = MainMemory()
 
     def add(self,rd,rs,rt):
         self.register[int(rd)] = self.register[int(rs)] + self.register[int(rt)]
@@ -31,9 +36,26 @@ class CPU:
                     self.program_counter_decrement_val = abs(int(offset)) * 4
                     self.decrement_program_counter()
 
+    def sw(self, rt, offset, rs):
+        rt, offset, rs = int(rt), int(offset), int(rs)
+        index = self.register[rs] + offset
+        self.main_memory.write(index, self.register[rt])
+        #SW, Rt, offset, Rs 
+
+    def lw(self, rt, offset, rs):
+        rt, offset, rs = int(rt), int(offset), int(rs)
+        index = self.register[rs] + offset
+        val = self.main_memory.read(index)
+        self.register[rt] = val
+        #LW, Rt, offset, Rs
+
     def jump(self, target):
         self.program_counter = 0
         self.program_counter_increment_val = int(target) * 4
+
+    def jump_and_link(self,target):
+        self.register[self.return_address_register] = (self.program_counter+4)
+        self.jump(int(target))
 
     def halt(self):
         self.termination_condition = True
@@ -85,9 +107,21 @@ class CPU:
             elif i == "BNE":
                 self.bne(instruction[-3], instruction[-2], instruction[-1])
                 print(instruction)
+
+            elif i == "SW":
+                self.sw(instruction[-3], instruction[-2], instruction[-1])
+                print(instruction)
+
+            elif i == "LW":
+                self.lw(instruction[-3], instruction[-2], instruction[-1])
+                print(instruction)
             
             elif i == "J":
                 self.jump(instruction[-1])
+                print(instruction)
+
+            elif i == "JAL":
+                self.jump_and_link(instruction[-1])
                 print(instruction)
 
             elif i == "HALT":
@@ -96,11 +130,13 @@ class CPU:
 # count = 0
 test = CPU()
 while not test.termination_condition:
+    print("program_counter", test.program_counter)
+    print("register", test.register)
+    print("register address", test.register[test.return_address_register])
+    print("main_memory.data = ",test.main_memory.data)
     instruction = test.fetch_instruction(test.program_counter)
     test.execute_instructions(instruction)
     test.increment_program_counter()
-    print("program_counter", test.program_counter)
-    print("register", test.register)
     # count += 1
     # if count == 11:
     #     test.halt()
