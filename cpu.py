@@ -14,18 +14,22 @@ class CPU:
 
     def add(self,rd,rs,rt):
         self.register[int(rd)] = self.register[int(rs)] + self.register[int(rt)]
+        #ADD, Rd, Rs, Rt
 
     def addi(self,rd,rs,immd):
         self.register[int(rd)] = self.register[int(rs)] + int(immd)
+        #ADDI, Rt, Rs, immd
 
     def sub(self,rd,rs,rt):
         self.register[int(rd)] = self.register[int(rs)] - self.register[int(rt)]
+        #SUB, Rd, Rs, Rt
 
     def slt(self,rd,rs,rt):
         if self.register[int(rs)] < self.register[int(rt)]:
             self.register[int(rd)] = 1
         else:
             self.register[int(rd)] = 0 
+        #SLT, Rd, Rs, Rt
 
     def bne(self,rs,rt,offset):
         if int(offset) > -32768 and int(offset) < 32767:
@@ -35,6 +39,7 @@ class CPU:
                 elif int(offset) < 0:
                     self.program_counter_decrement_val = abs(int(offset)) * 4
                     self.decrement_program_counter()
+        #BNE, Rs, Rt, offset
 
     def sw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
@@ -52,13 +57,16 @@ class CPU:
     def jump(self, target):
         self.program_counter = 0
         self.program_counter_increment_val = int(target) * 4
+        #J, target
 
     def jump_and_link(self,target):
         self.register[self.return_address_register] = (self.program_counter+4)
         self.jump(int(target))
+        #JAL, target
 
     def halt(self):
         self.termination_condition = True
+        #HALT, ;
 
     def increment_program_counter(self):
         self.program_counter += self.program_counter_increment_val
@@ -127,16 +135,13 @@ class CPU:
             elif i == "HALT":
                 self.halt()
 
-# count = 0
+
 test = CPU()
 while not test.termination_condition:
     print("program_counter", test.program_counter)
     print("register", test.register)
-    print("register address", test.register[test.return_address_register])
+    print("return address register", test.register[test.return_address_register])
     print("main_memory.data = ",test.main_memory.data)
     instruction = test.fetch_instruction(test.program_counter)
     test.execute_instructions(instruction)
     test.increment_program_counter()
-    # count += 1
-    # if count == 11:
-    #     test.halt()
