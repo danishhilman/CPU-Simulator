@@ -43,14 +43,14 @@ class CPU:
 
     def sw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
-        index = self.register[rs] + offset
-        self.main_memory.write(index, self.register[rt])
+        address = self.register[rs] + offset
+        self.main_memory.write(address, self.register[rt])
         #SW, Rt, offset, Rs 
 
     def lw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
-        index = self.register[rs] + offset
-        val = self.main_memory.read(index)
+        address = self.register[rs] + offset
+        val = self.main_memory.read(address)
         self.register[rt] = val
         #LW, Rt, offset, Rs
 
