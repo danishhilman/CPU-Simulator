@@ -1,8 +1,5 @@
-from memory import MainMemory
-
 class Cache:
     def __init__(self):
-        self.fifo_index = 0
         self.fifo_indices = [0, 2, None, None]
         self.sets = 2 #2-way set-associative 
         self.data = [
@@ -42,3 +39,9 @@ class Cache:
 
         else:
             self.data[index] = {"tag": address, "data": data}
+
+    def flush(self, main_memory):
+        for entry in self.data:
+            if entry["tag"] != None:
+                main_memory.write(entry["tag"], entry["data"])
+                entry["tag"], entry["data"] = None, ""
