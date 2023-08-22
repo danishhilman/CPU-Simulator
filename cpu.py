@@ -5,12 +5,14 @@ class CPU:
     def __init__(self):
         self.register = [0 for x in range(0,32)]
         self.return_address_register = 31
-        self.register_index = 1
         self.program_counter = 0
         self.program_counter_increment_val = 4
         self.program_counter_decrement_val = 4
+        self.curr_instruction = None
         self.termination_condition = False
         self.main_memory = MainMemory()
+        self.cache = Cache()
+        self.cache_status = False
 
     def add(self,rd,rs,rt):
         self.register[int(rd)] = self.register[int(rs)] + self.register[int(rt)]
@@ -44,15 +46,32 @@ class CPU:
     def sw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
         address = self.register[rs] + offset
-        self.main_memory.write(address, self.register[rt])
+        if self.cache_status == False:
+            self.main_memory.write(address, self.register[rt])
+        elif self.cache_status == True:
+            self.cache.write(address, self.register[rt], self.main_memory)
         #SW, Rt, offset, Rs 
 
     def lw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
         address = self.register[rs] + offset
-        val = self.main_memory.read(address)
+        if self.cache_status == False:
+            val = self.main_memory.read(address)
+        elif self.cache_status == True:
+            val = self.cache.read(address, self.main_memory)
         self.register[rt] = val
         #LW, Rt, offset, Rs
+
+    def cache_func(self, code):
+        code = int(code)
+        if code == 0:
+            self.cache_status = False
+            self.cache.flush(self.main_memory)
+        if code == 1:
+            self.cache_status = True
+        if code == 2:
+            self.cache.flush(self.main_memory)
+        #CACHE, code
 
     def jump(self, target):
         self.program_counter = 0
@@ -85,63 +104,41 @@ class CPU:
         instructions_index = self.program_counter // 4
         if instructions_index > (len(instructions)-1):
             raise Exception("Invalid Instruction Address")
-        print("instructions", instructions)
-        print("instructions_index", instructions_index)
         return instructions[instructions_index]
 
     def execute_instructions(self, instruction):
         instruction = instruction.split(',')
-        print("instruction", instruction)
+        self.curr_instruction = instruction
         for i in instruction:
-            print("i", i)
-
             if i == "ADDI":
-                print(instruction[-3], instruction[-2], instruction[-1])
                 self.addi(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-                
             elif i == "ADD":
                 self.add(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-
             elif i == "SUB":
                 self.sub(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-
             elif i == "SLT":
                 self.slt(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-
             elif i == "BNE":
                 self.bne(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-
             elif i == "SW":
                 self.sw(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-
             elif i == "LW":
                 self.lw(instruction[-3], instruction[-2], instruction[-1])
-                print(instruction)
-            
+            elif i == "CACHE":
+                self.cache_func(instruction[-1])
             elif i == "J":
                 self.jump(instruction[-1])
-                print(instruction)
-
             elif i == "JAL":
                 self.jump_and_link(instruction[-1])
-                print(instruction)
-
             elif i == "HALT":
                 self.halt()
 
-
-test = CPU()
-while not test.termination_condition:
-    print("program_counter", test.program_counter)
-    print("register", test.register)
-    print("return address register", test.register[test.return_address_register])
-    print("main_memory.data = ",test.main_memory.data)
-    instruction = test.fetch_instruction(test.program_counter)
-    test.execute_instructions(instruction)
-    test.increment_program_counter()
+#TEST
+if __name__ == "__main__":
+    test = CPU()
+    while not test.termination_condition:
+        instruction = test.fetch_instruction(test.program_counter)
+        test.execute_instructions(instruction)
+        test.increment_program_counter()
+        print(f"instruction: {test.curr_instruction}")
+        print(f"PC: {test.program_counter}, RA: {test.register[test.return_address_register]}, CACHE_STATUS: {test.cache_status}\nRegister: {test.register},\nMainMemory: {test.main_memory.data},\nCache: {test.cache.data}\n")
