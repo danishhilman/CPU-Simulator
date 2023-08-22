@@ -1,0 +1,47 @@
+RD - DESTINATION REGISTER
+RS, RT - SOURCE OPERAND REGISTERS
+RA - RETURN ADDRESS REGISTER (R31)
+PC - PROGRAM COUNTER
+
+INSTRUCTIONS, OPERANDS:
+
+    ADD, Rd, Rs, Rt
+        MEANING
+            Rd <- Rs + Rt;
+    ADDI, Rt, Rs, immd
+        MEANING
+            Rt <- Rs + immd
+
+    SUB, Rd, Rs, Rt
+        MEANING
+            Rd <- Rs - Rt
+
+    SLT, Rd, Rs, Rt
+        MEANING
+            If (Rs < Rt) then Rd <- 1 else Rd <- 0
+
+    BNE, Rs, Rt, offset
+        MEANING
+            If (Rs not equal Rt) then PC <- (PC + 4) + offset * 4
+
+    SW, Rt, offset, Rs
+        MEANING
+            MEM[Rs + offset] <- Rt
+    LW, Rt, offset, Rs
+        MEANING
+            Rt <- MEM[Rs + offset]
+
+    CACHE, code
+        MEANING
+            Code = 0(Cache off) Code = 1(Cache on), Code = 2(Flush cache)
+
+    J, target
+        MEANING
+            PC <- target * 4
+    JAL, target
+        MEANING
+            R7 <- PC + 4; PC <- target *4
+
+    HALT, ;
+        MEANING
+            	Terminate Execution
