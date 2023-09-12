@@ -13,7 +13,10 @@ class CPU:
         self.main_memory = MainMemory()
         self.cache = Cache()
         self.cache_status = False
+        with open('instruction_input.txt', 'r') as file:
+            self.instruction_file = str(file.read())
 
+    #ALU starts
     def add(self,rd,rs,rt):
         self.register[int(rd)] = self.register[int(rs)] + self.register[int(rt)]
         #ADD, Rd, Rs, Rt
@@ -42,7 +45,9 @@ class CPU:
                     self.program_counter_decrement_val = abs(int(offset)) * 4
                     self.decrement_program_counter()
         #BNE, Rs, Rt, offset
+    #ALU ends
 
+    #Control Unit start
     def sw(self, rt, offset, rs):
         rt, offset, rs = int(rt), int(offset), int(rs)
         address = self.register[rs] + offset
@@ -96,10 +101,7 @@ class CPU:
         self.program_counter_decrement_val = 4
 
     def fetch_instruction(self, address):
-        with open('instruction_input.txt', 'r') as file:
-            instruction_file = str(file.read())
-
-        instructions = instruction_file.split('\n')
+        instructions = self.instruction_file.split('\n')
         self.program_counter = address
         instructions_index = self.program_counter // 4
         if instructions_index > (len(instructions)-1):
@@ -132,6 +134,7 @@ class CPU:
                 self.jump_and_link(instruction[-1])
             elif i == "HALT":
                 self.halt()
+    #Control Unit ends
 
 #TEST
 if __name__ == "__main__":
