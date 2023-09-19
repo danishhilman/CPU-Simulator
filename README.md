@@ -1,2 +1,8 @@
-# CPU-Simulator
-A python program simulating a CPU
+# CPU Simulator
+This is my portfolio project for CS104: Computer Architecture. The project objectives are as follows:
+- Use Git version control
+- Use the command line and file navigation
+- Develop locally on your computer
+- Design and implement a working Python program that simulates the -- inner workings of a CPU
+
+This program simulates the functionalities of a CPU, Cache, and a Main Memory. 11 instructions from the MIPS32 Instruction Set are implemented in the program.
