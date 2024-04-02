@@ -40,8 +40,8 @@ INSTRUCTIONS, OPERANDS:
             PC <- target * 4
     JAL, target
         MEANING
-            R7 <- PC + 4; PC <- target *4
+            RA <- PC + 4; PC <- target *4
 
     HALT, ;
         MEANING
-            	Terminate Execution
+            Terminate Execution
